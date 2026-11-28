@@ -9,29 +9,24 @@ export default async function handler(req, res) {
   }
 
   if (req.method !== "POST") {
-    return res.status(405).json({
-      error: "Method not allowed"
-    });
+    return res.status(405).json({ error: "Method not allowed" });
   }
 
   try {
-    const { message, language } = req.body || {};
-
-    if (!message || typeof message !== "string") {
-      return res.status(400).json({
-        error: "Please enter a message"
-      });
-    }
-
+    const { message, language = "bn-IN" } = req.body || {};
     const apiKey = process.env.GROQ_API_KEY;
 
     if (!apiKey) {
       return res.status(500).json({
-        error: "AI API key is not configured"
+        error: "GROQ_API_KEY is missing in Vercel"
       });
     }
 
-    const lang = {
+    if (!message) {
+      return res.status(400).json({ error: "Message is required" });
+    }
+
+    const languageName = {
       "bn-IN": "Bengali",
       "hi-IN": "Hindi",
       "en-US": "English"
@@ -42,23 +37,20 @@ export default async function handler(req, res) {
       {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${apiKey}`,
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
         },
         body: JSON.stringify({
           model: "openai/gpt-oss-120b",
           messages: [
             {
               role: "system",
-              content: `You are DEEP AI, a helpful personal AI assistant. Always answer in ${lang}. Be friendly and accurate.`
+              content: `You are DEEP AI, a helpful personal assistant. Reply in ${languageName}.`
             },
-            {
-              role: "user",
-              content: message.slice(0, 10000)
-            }
+            { role: "user", content: message }
           ],
           temperature: 0.7,
-          max_tokens: 1500
+          max_tokens: 1024
         })
       }
     );
@@ -66,9 +58,8 @@ export default async function handler(req, res) {
     const data = await response.json();
 
     if (!response.ok) {
-      return res.status(502).json({
-        error: "AI service error",
-        details: data.error?.message || "Request failed"
+      return res.status(response.status).json({
+        error: data.error?.message || "AI service error"
       });
     }
 
@@ -78,7 +69,7 @@ export default async function handler(req, res) {
 
   } catch (error) {
     return res.status(500).json({
-      error: "Server error"
+      error: error.message || "AI server error"
     });
   }
 }
