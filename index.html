@@ -3,136 +3,194 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DEEP AI - Personal AI Assistant</title>
+<title>DEEP AI - Your Personal AI Assistant</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#070a12;color:white;
+ margin:0;background:#070a18;color:white;
  font-family:Arial,sans-serif;
 }
 header{
- padding:20px;background:#121829;
+ padding:17px 20px;background:#10172b;
  border-bottom:1px solid #26334c;
- display:flex;align-items:center;justify-content:space-between;
+ display:flex;justify-content:space-between;align-items:center;
 }
 .logo{font-size:25px;font-weight:bold;color:#00e5ff}
-.status{color:#00e5ff;font-size:12px}
-main{max-width:750px;margin:auto;padding:20px}
-.robot{
- width:120px;height:120px;border-radius:50%;
- margin:35px auto 15px;
- background:radial-gradient(circle,#193b65,#101829);
+.status{font-size:12px;color:#00ffae}
+main{max-width:760px;margin:auto;padding:18px}
+.hero{text-align:center;padding:18px 0}
+.avatar{
+ width:190px;height:190px;margin:auto;
+ border-radius:50%;overflow:hidden;
  border:3px solid #00e5ff;
- box-shadow:0 0 30px #00b0ff;
- display:flex;align-items:center;justify-content:center;
- font-size:55px;
+ box-shadow:0 0 35px #087dff;
+ background:#14213d;
 }
-h2{text-align:center;color:#00e5ff}
-p{text-align:center;color:#aab7ca}
+.avatar img{width:100%;height:100%;object-fit:cover}
+h2{color:#00e5ff;margin-bottom:5px}
+p{color:#aab7ca}
+select,input{
+ width:100%;background:#202c43;color:white;
+ border:1px solid #394a68;border-radius:10px;
+ padding:14px;font-size:15px;
+}
 .chat{
- background:#121829;border:1px solid #26334c;
- border-radius:15px;padding:15px;
- min-height:280px;margin-top:25px;
+ background:#10172b;border:1px solid #26334c;
+ border-radius:15px;padding:14px;
+ min-height:230px;max-height:390px;
+ overflow-y:auto;margin-top:16px;
 }
-.message{padding:12px;margin:10px 0;border-radius:12px;
- background:#202c43;line-height:1.5}
+.message{
+ padding:12px;margin:10px 0;border-radius:12px;
+ background:#202c43;line-height:1.6;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+}
 .user{background:#063e54;text-align:right}
+.bot{border-left:3px solid #00e5ff}
 .controls{display:flex;gap:8px;margin-top:12px}
-input,select{
- background:#202c43;color:white;border:1px solid #394a68;
- border-radius:10px;padding:14px;min-width:0;
-}
-input{flex:1}
+.controls input{flex:1;min-width:0}
 button{
  background:#00bfff;color:#06101c;border:0;
- border-radius:10px;padding:13px;font-weight:bold;
+ border-radius:10px;padding:13px 16px;
+ font-weight:bold;cursor:pointer;
 }
-.voice{background:#7c4dff;color:white}
+button:disabled{opacity:.5}
+.voice{background:#7548e8;color:white}
+.secondary{background:#26334c;color:white}
 footer{text-align:center;color:#77849a;padding:25px}
 </style>
 </head>
 <body>
+
 <header>
- <div class="logo">🤖 DEEP AI</div>
+ <div class="logo">✨ DEEP AI</div>
  <div class="status">● ONLINE</div>
 </header>
 
 <main>
- <div class="robot">🤖</div>
- <h2>HELLO! I'M DEEP AI</h2>
- <p>তোমার Personal AI Assistant</p>
+ <div class="hero">
+  <div class="avatar">
+   <img src="ai-girl.png" alt="DEEP AI Girl Assistant">
+  </div>
+  <h2>HELLO! I'M DEEP AI</h2>
+  <p>Your Personal AI Assistant 💙</p>
+ </div>
 
- <select id="language" style="width:100%">
+ <select id="language">
   <option value="bn-IN">বাংলা (Bengali)</option>
   <option value="hi-IN">हिन्दी (Hindi)</option>
   <option value="en-US">English</option>
  </select>
 
  <section class="chat" id="chat">
-  <div class="message">
-   নমস্কার! আমি DEEP AI। আমাকে যেকোনো প্রশ্ন করো।
+  <div class="message bot">
+   নমস্কার! আমি DEEP AI। আমাকে যেকোনো প্রশ্ন করো। 💙
   </div>
  </section>
 
  <div class="controls">
   <input id="question" placeholder="Ask DEEP AI anything...">
-  <button onclick="sendMessage()">Send</button>
+  <button id="sendBtn" onclick="sendMessage()">Send</button>
  </div>
 
  <div class="controls">
   <button class="voice" onclick="startVoice()">🎤 Speak</button>
-  <button onclick="speakLast()">🔊 Voice</button>
+  <button class="secondary" onclick="speakLast()">🔊 Voice</button>
  </div>
 </main>
 
-<footer>
- DEEP AI © 2026 | Your Personal AI Assistant
-</footer>
+<footer>DEEP AI © 2026 | Think • Chat • Create</footer>
 
 <script>
-let lastAnswer="";
+const API_URL = "https://deep-ai-3p5m.vercel.app/api/chat";
 
-function sendMessage(){
- const input=document.getElementById("question");
- const q=input.value.trim();
- if(!q)return;
+let lastAnswer = "";
 
- const chat=document.getElementById("chat");
- chat.innerHTML += '<div class="message user"></div>';
- chat.lastElementChild.textContent=q;
- input.value="";
-
- const lang=document.getElementById("language").value;
- let answer;
-
- if(lang==="hi-IN"){
-  answer="नमस्ते! मैं DEEP AI हूँ। आपका सवाल मिला है। असली AI उत्तर के लिए AI सर्वर जोड़ना बाकी है।";
- }else if(lang==="en-US"){
-  answer="Hello! I'm DEEP AI. Your question has been received. Connect an AI backend for real AI answers.";
- }else{
-  answer="নমস্কার! তোমার প্রশ্ন পেয়েছি। আসল AI উত্তর দেওয়ার জন্য AI সার্ভার সংযোগ করা বাকি আছে।";
- }
-
- lastAnswer=answer;
- chat.innerHTML += '<div class="message"></div>';
- chat.lastElementChild.textContent=answer;
- chat.scrollTop=chat.scrollHeight;
+function addMessage(text, type){
+ const chat = document.getElementById("chat");
+ const div = document.createElement("div");
+ div.className = "message " + type;
+ div.textContent = text;
+ chat.appendChild(div);
+ chat.scrollTop = chat.scrollHeight;
 }
 
+async function sendMessage(){
+ const input = document.getElementById("question");
+ const sendBtn = document.getElementById("sendBtn");
+ const question = input.value.trim();
+
+ if(!question) return;
+
+ const language = document.getElementById("language").value;
+
+ addMessage(question,"user");
+ input.value = "";
+ sendBtn.disabled = true;
+ sendBtn.textContent = "Thinking...";
+
+ const loading = document.createElement("div");
+ loading.className = "message bot";
+ loading.textContent = "DEEP AI ভাবছে... 💙";
+ document.getElementById("chat").appendChild(loading);
+
+ try{
+  const response = await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    message:question,
+    language:language
+   })
+  });
+
+  const data = await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || "Server error: " + response.status);
+  }
+
+  if(!data.answer){
+   throw new Error("AI থেকে উত্তর পাওয়া যায়নি।");
+  }
+
+  lastAnswer = data.answer;
+  loading.textContent = data.answer;
+
+ }catch(error){
+  loading.textContent =
+   "দুঃখিত! AI Server-এর সঙ্গে সংযোগ হচ্ছে না। একটু পরে আবার চেষ্টা করো।\n\nDetails: " +
+   error.message;
+ }finally{
+  sendBtn.disabled = false;
+  sendBtn.textContent = "Send";
+  document.getElementById("chat").scrollTop =
+   document.getElementById("chat").scrollHeight;
+ }
+}
+
+document.getElementById("question").addEventListener("keydown",function(e){
+ if(e.key === "Enter") sendMessage();
+});
+
 function startVoice(){
- const SpeechRecognition=window.SpeechRecognition||
- window.webkitSpeechRecognition;
+ const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
 
  if(!SpeechRecognition){
-  alert("এই Browser-এ Voice Recognition Support নেই।");
+  alert("এই Browser Voice Recognition support করে না।");
   return;
  }
- const recognition=new SpeechRecognition();
- recognition.lang=document.getElementById("language").value;
- recognition.onresult=function(event){
-  document.getElementById("question").value=
-  event.results[0][0].transcript;
+
+ const recognition = new SpeechRecognition();
+ recognition.lang = document.getElementById("language").value;
+ recognition.onresult = function(event){
+  document.getElementById("question").value =
+   event.results[0][0].transcript;
   sendMessage();
+ };
+ recognition.onerror = function(){
+  alert("Voice পাওয়া যায়নি। আবার চেষ্টা করো।");
  };
  recognition.start();
 }
@@ -142,8 +200,20 @@ function speakLast(){
   alert("আগে একটি প্রশ্ন করো।");
   return;
  }
- const speech=new SpeechSynthesisUtterance(lastAnswer);
- speech.lang=document.getElementById("language").value;
+
+ speechSynthesis.cancel();
+
+ const speech = new SpeechSynthesisUtterance(lastAnswer);
+ speech.lang = document.getElementById("language").value;
+ speech.rate = 0.95;
+
+ const voices = speechSynthesis.getVoices();
+ const matchingVoice = voices.find(v =>
+  v.lang.toLowerCase().startsWith(speech.lang.slice(0,2).toLowerCase())
+  && /female|woman/i.test(v.name)
+ );
+
+ if(matchingVoice) speech.voice = matchingVoice;
  speechSynthesis.speak(speech);
 }
 </script>
