@@ -14,16 +14,18 @@ export default async function handler(req, res) {
 
   try {
     const { message, language = "bn-IN" } = req.body || {};
-    const apiKey = process.env.GROQ_API_KEY;
 
-    if (!apiKey) {
-      return res.status(500).json({
-        error: "GROQ_API_KEY is missing in Vercel"
-      });
+    if (!message || typeof message !== "string") {
+      return res.status(400).json({ error: "Message is required" });
     }
 
-    if (!message) {
-      return res.status(400).json({ error: "Message is required" });
+    const accountId = process.env.CF_ACCOUNT_ID;
+    const apiToken = process.env.CF_API_TOKEN;
+
+    if (!accountId || !apiToken) {
+      return res.status(500).json({
+        error: "Cloudflare credentials are missing in Vercel"
+      });
     }
 
     const languageName = {
@@ -32,24 +34,23 @@ export default async function handler(req, res) {
       "en-US": "English"
     }[language] || "Bengali";
 
+    const prompt = `You are DEEP AI, a helpful personal AI assistant.
+Always reply in ${languageName}.
+Be friendly, clear and accurate.
+
+User: ${message.slice(0, 10000)}
+DEEP AI:`;
+
     const response = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/meta/llama-3.1-8b-instruct`,
       {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${apiKey}`
+          "Authorization": `Bearer ${apiToken}`,
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          model: "openai/gpt-oss-120b",
-          messages: [
-            {
-              role: "system",
-              content: `You are DEEP AI, a helpful personal assistant. Reply in ${languageName}.`
-            },
-            { role: "user", content: message }
-          ],
-          temperature: 0.7,
+          prompt,
           max_tokens: 1024
         })
       }
@@ -57,14 +58,14 @@ export default async function handler(req, res) {
 
     const data = await response.json();
 
-    if (!response.ok) {
-      return res.status(response.status).json({
-        error: data.error?.message || "AI service error"
+    if (!response.ok || !data.success) {
+      return res.status(response.status || 502).json({
+        error: data.errors?.[0]?.message || "Cloudflare AI service error"
       });
     }
 
     return res.status(200).json({
-      answer: data.choices?.[0]?.message?.content || "No answer received"
+      answer: data.result?.response || "No answer received"
     });
 
   } catch (error) {
