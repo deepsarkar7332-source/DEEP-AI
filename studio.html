@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -14,6 +15,7 @@ main{max-width:850px;margin:auto;padding:16px}
 .card{background:#121b2d;border:1px solid #263957;border-radius:15px;padding:17px;margin:15px 0}
 h2{color:#00e5ff;font-size:19px}
 a{display:block;color:#fff;text-decoration:none;background:#202f49;padding:13px;margin:9px 0;border-radius:9px}
+a:hover{background:#29466c}
 button{background:#00bde8;color:#00111a;border:0;padding:13px 16px;border-radius:9px;font-weight:bold;margin:7px 5px 7px 0}
 select,textarea{width:100%;padding:13px;border-radius:9px;border:1px solid #425675;background:#080f1c;color:white;margin:8px 0}
 textarea{min-height:110px}
@@ -28,29 +30,33 @@ textarea{min-height:110px}
 <main>
 <div class="card">
 <h2>💬 AI Chat Tools</h2>
-<a href="https://aistudio.google.com/" target="_blank">✨ Google AI Studio</a>
-<a href="https://huggingface.co/spaces" target="_blank">🤗 Hugging Face AI Spaces</a>
+<a href="https://aistudio.google.com/" target="_blank" rel="noopener">✨ Google AI Studio</a>
+<a href="https://huggingface.co/spaces" target="_blank" rel="noopener">🤗 Hugging Face AI Spaces</a>
 </div>
+
 <div class="card">
 <h2>🎬 AI Video Generator</h2>
-<a href="https://labs.google/fx/tools/flow" target="_blank">🎥 Google Flow</a>
-<a href="https://huggingface.co/spaces?search=text%20to%20video" target="_blank">🎞️ Free Video Demos</a>
-<a href="https://github.com/Wan-Video/Wan2.2" target="_blank">⚙️ Wan 2.2 Open Source</a>
-<p class="small">Free credits ও usage limits থাকতে পারে। Wan model চালাতে উপযুক্ত GPU দরকার।</p>
+<a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">🎥 Google Flow</a>
+<a href="https://huggingface.co/spaces?search=text%20to%20video" target="_blank" rel="noopener">🎞️ Free Community Video Demos</a>
+<a href="https://github.com/Wan-Video/Wan2.2" target="_blank" rel="noopener">⚙️ Wan 2.2 Open Source Model</a>
+<p class="small">নোট: Free credits ও usage limits থাকতে পারে। Wan model চালাতে উপযুক্ত GPU দরকার।</p>
 </div>
+
 <div class="card">
 <h2>🖼️ AI Image & Design</h2>
-<a href="https://www.canva.com/" target="_blank">🎨 Canva</a>
-<a href="https://www.photopea.com/" target="_blank">🖌️ Photopea</a>
+<a href="https://www.canva.com/" target="_blank" rel="noopener">🎨 Canva</a>
+<a href="https://www.photopea.com/" target="_blank" rel="noopener">🖌️ Photopea Image Editor</a>
 </div>
+
 <div class="card">
 <h2>✂️ Video Editing</h2>
-<a href="https://www.capcut.com/" target="_blank">🎬 CapCut</a>
-<a href="https://clipchamp.com/" target="_blank">🎞️ Clipchamp</a>
+<a href="https://www.capcut.com/" target="_blank" rel="noopener">🎬 CapCut</a>
+<a href="https://clipchamp.com/" target="_blank" rel="noopener">🎞️ Clipchamp</a>
 </div>
+
 <div class="card">
 <h2>🧠 DEEP AI Prompt Maker</h2>
-<label for="style">Choose video style</label>
+<label for="style">Choose your video style</label>
 <select id="style">
 <option>3D Anime Love Story</option>
 <option>Realistic Cinematic Movie</option>
@@ -58,22 +64,24 @@ textarea{min-height:110px}
 <option>Product Promo Video</option>
 <option>YouTube Shorts</option>
 </select>
-<label for="idea">তোমার গল্প বা আইডিয়া লেখো</label>
-<textarea id="idea" placeholder="তোমার ভিডিওর আইডিয়া লেখো..."></textarea>
+<label for="idea">Your story or idea</label>
+<textarea id="idea" placeholder="তোমার গল্প বা ভিডিওর আইডিয়া লেখো..."></textarea>
 <button type="button" onclick="makePrompt()">✨ Create Prompt</button>
 <button type="button" onclick="copyPrompt()">📋 Copy Prompt</button>
-<textarea id="output" placeholder="তৈরি করা Prompt এখানে আসবে..." readonly></textarea>
+<textarea id="output" placeholder="তোমার তৈরি Prompt এখানে আসবে..." readonly></textarea>
 </div>
+
 <p class="small" style="text-align:center">DEEP AI Studio • Free-first AI toolkit</p>
 </main>
+
 <script>
 function makePrompt(){
  const style=document.getElementById("style").value;
  const idea=document.getElementById("idea").value.trim();
  if(!idea){alert("আগে তোমার গল্প বা আইডিয়া লেখো");return;}
- document.getElementById("output").value=
+ document.getElementById("output").value =
  "Create a high-quality "+style+" video. Story: "+idea+
- ". Vertical 9:16 format, cinematic composition, consistent characters, expressive natural movement, detailed environment, smooth camera motion, beautiful lighting, emotional storytelling. Negative prompt: blurry frames, distorted faces, extra fingers, inconsistent clothes, flickering, bad anatomy, logos, watermark.";
+ ". Vertical 9:16 format, cinematic composition, consistent characters, expressive natural movement, detailed environment, smooth camera motion, beautiful lighting, emotional storytelling, smooth scene continuity. Negative prompt: blurry frames, distorted faces, extra fingers, inconsistent clothes, flickering, bad anatomy, subtitles, logos, watermark.";
 }
 async function copyPrompt(){
  const box=document.getElementById("output");
