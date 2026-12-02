@@ -1,10 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#070b18">
+
 <title>RAI AI - 3D Anime Assistant</title>
 
 <style>
@@ -179,6 +179,7 @@ button {
 
 button:disabled {
   opacity: .5;
+  cursor: not-allowed;
 }
 
 .voice {
@@ -323,6 +324,7 @@ footer {
 const API_URL = "https://deep-ai-3p5m.vercel.app/api/chat";
 
 let lastAnswer = "";
+let recognition = null;
 
 function addMessage(text, type) {
   const chat = document.getElementById("chat");
@@ -339,10 +341,11 @@ async function sendMessage() {
   const input = document.getElementById("question");
   const button = document.getElementById("sendBtn");
   const status = document.getElementById("status");
+  const chat = document.getElementById("chat");
 
   const question = input.value.trim();
 
-  if (!question) return;
+  if (!question || button.disabled) return;
 
   const language = document.getElementById("language").value;
 
@@ -357,7 +360,6 @@ async function sendMessage() {
   loading.className = "message bot";
   loading.textContent = "RAI ভাবছে... 💙";
 
-  const chat = document.getElementById("chat");
   chat.appendChild(loading);
   chat.scrollTop = chat.scrollHeight;
 
@@ -376,19 +378,24 @@ async function sendMessage() {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Server error: " + response.status);
+      throw new Error(
+        data.error || "Server error: " + response.status
+      );
     }
 
-    if (!data.answer) {
+    const answer =
+      data.answer || data.response || data.message;
+
+    if (!answer) {
       throw new Error("AI থেকে উত্তর পাওয়া যায়নি।");
     }
 
-    lastAnswer = data.answer;
-    loading.textContent = data.answer;
+    lastAnswer = answer;
+    loading.textContent = answer;
     status.textContent = "● Connected";
 
   } catch (error) {
-    console.error(error);
+    console.error("RAI API Error:", error);
 
     loading.textContent =
       "দুঃখিত! RAI Server-এর সঙ্গে সংযোগ হচ্ছে না।\n\n" +
@@ -400,12 +407,15 @@ async function sendMessage() {
     button.disabled = false;
     button.textContent = "Send";
     chat.scrollTop = chat.scrollHeight;
+    input.focus();
   }
 }
 
 document.getElementById("question")
   .addEventListener("keydown", function(event) {
-    if (event.key === "Enter") sendMessage();
+    if (event.key === "Enter") {
+      sendMessage();
+    }
   });
 
 function startVoice() {
@@ -418,14 +428,21 @@ function startVoice() {
     return;
   }
 
-  const recognition = new SpeechRecognition();
+  if (recognition) {
+    recognition.stop();
+  }
 
-  recognition.lang = document.getElementById("language").value;
+  recognition = new SpeechRecognition();
+
+  recognition.lang =
+    document.getElementById("language").value;
+
   recognition.continuous = false;
   recognition.interimResults = false;
 
   recognition.onstart = function() {
-    document.getElementById("status").textContent = "● Listening...";
+    document.getElementById("status").textContent =
+      "● Listening...";
   };
 
   recognition.onresult = function(event) {
@@ -435,9 +452,19 @@ function startVoice() {
     sendMessage();
   };
 
-  recognition.onerror = function() {
-    document.getElementById("status").textContent = "● Voice Error";
-    alert("Voice পাওয়া যায়নি। আবার চেষ্টা করো।");
+  recognition.onerror = function(event) {
+    document.getElementById("status").textContent =
+      "● Voice Error";
+
+    alert("Voice Error: " + event.error);
+  };
+
+  recognition.onend = function() {
+    const status = document.getElementById("status");
+
+    if (status.textContent === "● Listening...") {
+      status.textContent = "● Ready to chat";
+    }
   };
 
   recognition.start();
@@ -456,8 +483,11 @@ function speakLast() {
 
   speechSynthesis.cancel();
 
-  const language = document.getElementById("language").value;
-  const speech = new SpeechSynthesisUtterance(lastAnswer);
+  const language =
+    document.getElementById("language").value;
+
+  const speech =
+    new SpeechSynthesisUtterance(lastAnswer);
 
   speech.lang = language;
   speech.rate = 0.95;
@@ -468,7 +498,7 @@ function speakLast() {
   const matchingVoice = voices.find(function(voice) {
     return voice.lang.toLowerCase().startsWith(
       language.slice(0, 2).toLowerCase()
-    ) && /female|woman/i.test(voice.name);
+    );
   });
 
   if (matchingVoice) {
@@ -481,3 +511,4 @@ function speakLast() {
 
 </body>
 </html>
+
