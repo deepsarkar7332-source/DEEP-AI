@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -72,6 +73,7 @@ header {
   border-radius: 16px;
   padding: 18px 10px;
   box-shadow: 0 0 18px #00cfff55;
+  z-index: 2;
 }
 
 .hero-text h1 {
@@ -83,6 +85,16 @@ header {
 .hero-text p {
   color: #e3edff;
   line-height: 1.5;
+}
+
+/* RAI speaking animation */
+.hero.speaking {
+  animation: glow 1s infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 15px #004bff55; }
+  to { box-shadow: 0 0 35px #00e5ff99; }
 }
 
 main {
@@ -268,7 +280,7 @@ footer {
   <span class="online">● ONLINE</span>
 </header>
 
-<section class="hero">
+<section class="hero" id="hero">
   <div class="hero-text">
     <h1>HELLO! I'M RAI</h1>
     <p>Your Smart 3D Anime AI Companion 💙</p>
@@ -276,7 +288,6 @@ footer {
 </section>
 
 <main>
-
   <div class="topbar">
     <span class="status" id="status">● Ready to chat</span>
 
@@ -303,7 +314,7 @@ footer {
   </div>
 
   <div class="controls">
-    <button class="voice" onclick="startVoice()">🎤 Speak</button>
+    <button class="voice" id="micBtn" onclick="startVoice()">🎤 Speak</button>
     <button class="secondary" onclick="speakLast()">🔊 Voice</button>
   </div>
 
@@ -313,7 +324,6 @@ footer {
     <div class="feature">🎨 3D Anime Image</div>
     <div class="feature">🎬 AI Video Studio</div>
   </div>
-
 </main>
 
 <footer>
@@ -325,23 +335,34 @@ const API_URL = "https://deep-ai-3p5m.vercel.app/api/chat";
 
 let lastAnswer = "";
 let recognition = null;
+let availableVoices = [];
+
+const chat = document.getElementById("chat");
+const statusText = document.getElementById("status");
+const hero = document.getElementById("hero");
 
 function addMessage(text, type) {
-  const chat = document.getElementById("chat");
   const div = document.createElement("div");
-
   div.className = "message " + type;
   div.textContent = text;
-
   chat.appendChild(div);
   chat.scrollTop = chat.scrollHeight;
+}
+
+function loadVoices() {
+  if ("speechSynthesis" in window) {
+    availableVoices = speechSynthesis.getVoices();
+  }
+}
+
+if ("speechSynthesis" in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
 }
 
 async function sendMessage() {
   const input = document.getElementById("question");
   const button = document.getElementById("sendBtn");
-  const status = document.getElementById("status");
-  const chat = document.getElementById("chat");
 
   const question = input.value.trim();
 
@@ -354,7 +375,7 @@ async function sendMessage() {
 
   button.disabled = true;
   button.textContent = "Thinking...";
-  status.textContent = "● RAI is thinking...";
+  statusText.textContent = "● RAI is thinking...";
 
   const loading = document.createElement("div");
   loading.className = "message bot";
@@ -392,7 +413,10 @@ async function sendMessage() {
 
     lastAnswer = answer;
     loading.textContent = answer;
-    status.textContent = "● Connected";
+    statusText.textContent = "● RAI Connected";
+
+    // Automatically speak the AI answer
+    speakText(answer);
 
   } catch (error) {
     console.error("RAI API Error:", error);
@@ -401,7 +425,7 @@ async function sendMessage() {
       "দুঃখিত! RAI Server-এর সঙ্গে সংযোগ হচ্ছে না।\n\n" +
       error.message;
 
-    status.textContent = "● Connection Error";
+    statusText.textContent = "● Connection Error";
 
   } finally {
     button.disabled = false;
@@ -441,8 +465,8 @@ function startVoice() {
   recognition.interimResults = false;
 
   recognition.onstart = function() {
-    document.getElementById("status").textContent =
-      "● Listening...";
+    statusText.textContent = "● Listening...";
+    document.getElementById("micBtn").textContent = "🎤 Listening...";
   };
 
   recognition.onresult = function(event) {
@@ -453,31 +477,23 @@ function startVoice() {
   };
 
   recognition.onerror = function(event) {
-    document.getElementById("status").textContent =
-      "● Voice Error";
-
+    statusText.textContent = "● Voice Error";
     alert("Voice Error: " + event.error);
   };
 
   recognition.onend = function() {
-    const status = document.getElementById("status");
+    document.getElementById("micBtn").textContent = "🎤 Speak";
 
-    if (status.textContent === "● Listening...") {
-      status.textContent = "● Ready to chat";
+    if (statusText.textContent === "● Listening...") {
+      statusText.textContent = "● Ready to chat";
     }
   };
 
   recognition.start();
 }
 
-function speakLast() {
-  if (!lastAnswer) {
-    alert("আগে RAI-কে একটি প্রশ্ন করো।");
-    return;
-  }
-
-  if (!("speechSynthesis" in window)) {
-    alert("এই Browser Voice Output support করে না।");
+function speakText(text) {
+  if (!text || !("speechSynthesis" in window)) {
     return;
   }
 
@@ -486,16 +502,16 @@ function speakLast() {
   const language =
     document.getElementById("language").value;
 
-  const speech =
-    new SpeechSynthesisUtterance(lastAnswer);
+  const speech = new SpeechSynthesisUtterance(text);
 
   speech.lang = language;
   speech.rate = 0.95;
-  speech.pitch = 1.1;
+  speech.pitch = 1.15;
+  speech.volume = 1;
 
-  const voices = speechSynthesis.getVoices();
+  loadVoices();
 
-  const matchingVoice = voices.find(function(voice) {
+  const matchingVoice = availableVoices.find(function(voice) {
     return voice.lang.toLowerCase().startsWith(
       language.slice(0, 2).toLowerCase()
     );
@@ -505,10 +521,33 @@ function speakLast() {
     speech.voice = matchingVoice;
   }
 
+  speech.onstart = function() {
+    hero.classList.add("speaking");
+    statusText.textContent = "● RAI is speaking...";
+  };
+
+  speech.onend = function() {
+    hero.classList.remove("speaking");
+    statusText.textContent = "● Ready to chat";
+  };
+
+  speech.onerror = function() {
+    hero.classList.remove("speaking");
+    statusText.textContent = "● Voice Error";
+  };
+
   speechSynthesis.speak(speech);
+}
+
+function speakLast() {
+  if (!lastAnswer) {
+    alert("আগে RAI-কে একটি প্রশ্ন করো।");
+    return;
+  }
+
+  speakText(lastAnswer);
 }
 </script>
 
 </body>
 </html>
-
