@@ -1,450 +1,547 @@
-```html
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#070b18">
-<title>RAI AI - Voice Conversation Mode</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070b18">
+  <title>RAI AI - DEEP AI Assistant</title>
 
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{
-  background:#050817;color:white;font-family:Arial,sans-serif;
-  min-height:100vh;padding:15px
-}
-header,main,footer{max-width:850px;margin:auto}
-header{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:10px;padding:15px 5px
-}
-.logo{color:#00e5ff;font-size:29px;font-weight:bold;text-shadow:0 0 15px #00bfff}
-.online,.status{color:#00ffae;font-size:13px}
-.hero{
-  min-height:330px;border:1px solid #087dff;border-radius:20px;
-  overflow:hidden;position:relative;
-  background:
-    linear-gradient(90deg,rgba(3,8,25,.05),rgba(3,8,25,.8)),
-    url("rai-anime.png") left center/cover no-repeat,#101b3b;
-  box-shadow:0 0 25px #004bff55;
-  display:flex;align-items:center;justify-content:flex-end;padding:20px
-}
-.hero-text{
-  width:45%;text-align:center;background:#06132dcc;
-  border:1px solid #00d9ff;border-radius:16px;padding:18px 10px;
-  box-shadow:0 0 18px #00cfff55;z-index:2
-}
-.hero-text h1{font-size:27px;color:#00e5ff;margin-bottom:10px}
-.hero-text p{color:#e3edff;line-height:1.5}
-.hero.speaking{animation:glow .7s infinite alternate}
-@keyframes glow{
-  from{box-shadow:0 0 15px #004bff55}
-  to{box-shadow:0 0 38px #00e5ff}
-}
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* Basic mouth animation placeholder.
-   Position must be adjusted to match the face in rai-anime.png. */
-.mouth{
-  position:absolute;
-  left:27%;
-  top:64%;
-  width:25px;height:5px;
-  border-radius:50%;
-  background:#7c244f;
-  opacity:0;
-  z-index:3;
-  transform:translate(-50%,-50%);
-}
-.hero.speaking .mouth{
-  opacity:1;
-  animation:mouthTalk .22s infinite alternate;
-}
-@keyframes mouthTalk{
-  from{height:3px;transform:translate(-50%,-50%) scaleX(.8)}
-  to{height:13px;transform:translate(-50%,-50%) scaleX(1.15)}
-}
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #19234b 0, transparent 42%),
+        linear-gradient(145deg, #070b18, #10152b 65%, #090d1d);
+      color: #f4f6ff;
+      font-family: Arial, "Noto Sans Bengali", sans-serif;
+      padding: 16px;
+    }
 
-main{
-  margin-top:18px;background:#0c1429;border:1px solid #2855a0;
-  border-radius:18px;padding:15px;box-shadow:0 0 25px #002c7055
-}
-.topbar{
-  display:flex;justify-content:space-between;align-items:center;
-  margin-bottom:12px;gap:10px
-}
-select{
-  background:#152849;color:white;padding:10px;
-  border:1px solid #2869bd;border-radius:9px
-}
-.chat{
-  height:340px;overflow-y:auto;padding:12px;
-  background:#050c20;border:1px solid #174b94;
-  border-radius:13px;scroll-behavior:smooth
-}
-.message{
-  max-width:90%;width:fit-content;padding:12px;
-  border-radius:13px;margin:10px 0;line-height:1.6;
-  white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px
-}
-.bot{background:#172b50;border:1px solid #285ca4;color:white;margin-right:auto}
-.user{background:#075e91;color:white;margin-left:auto}
-.controls{display:flex;gap:9px;margin-top:12px}
-input{
-  flex:1;min-width:0;padding:14px;border-radius:11px;
-  border:1px solid #087dff;background:#07152c;color:white;
-  font-size:15px;outline:none
-}
-input:focus{border-color:#00e5ff}
-button{
-  border:none;padding:12px 15px;border-radius:10px;
-  background:#00cfff;color:#001323;font-weight:bold;cursor:pointer
-}
-button:disabled{opacity:.5;cursor:not-allowed}
-.voice{flex:1;background:#7628ff;color:white}
-.secondary{flex:1;background:#183b70;color:white}
-.stop{flex:1;background:#9d2855;color:white}
-.features{
-  display:grid;grid-template-columns:repeat(2,1fr);
-  gap:10px;margin-top:12px
-}
-.feature{
-  padding:13px 5px;text-align:center;border:1px solid #275bb5;
-  border-radius:12px;background:#111e3e;color:white;font-size:13px
-}
-footer{text-align:center;color:#9cadd0;font-size:13px;padding:22px 5px}
-@media(max-width:520px){
-  .hero{min-height:260px;padding:10px;background-position:25% center}
-  .hero-text{width:48%;padding:12px 6px}
-  .hero-text h1{font-size:21px}
-  .hero-text p{font-size:12px}
-  .logo{font-size:24px}
-  .chat{height:320px}
-  button{padding:11px}
-}
-</style>
+    .app {
+      width: 100%;
+      max-width: 760px;
+      min-height: calc(100vh - 32px);
+      margin: auto;
+      border: 1px solid #34416b;
+      border-radius: 24px;
+      background: rgba(10, 16, 35, .94);
+      box-shadow: 0 0 35px #3155ff22;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding: 22px 16px 16px;
+      border-bottom: 1px solid #263253;
+    }
+
+    .avatar {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 43px;
+      background: linear-gradient(135deg, #263cff, #a52cff);
+      box-shadow: 0 0 25px #694bff88;
+      border: 2px solid #8a9aff;
+    }
+
+    h1 {
+      color: #91aaff;
+      letter-spacing: 3px;
+      font-size: 27px;
+    }
+
+    .subtitle {
+      color: #aab5d6;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .status {
+      display: inline-block;
+      margin-top: 12px;
+      color: #7fffd4;
+      background: #12352e;
+      border: 1px solid #246b58;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .settings {
+      display: flex;
+      gap: 9px;
+      padding: 13px;
+      border-bottom: 1px solid #263253;
+      flex-wrap: wrap;
+    }
+
+    select {
+      flex: 1;
+      min-width: 130px;
+      padding: 11px;
+      color: white;
+      background: #151f3d;
+      border: 1px solid #40517e;
+      border-radius: 11px;
+      outline: none;
+    }
+
+    .voice-select { min-width: 180px; }
+
+    .chat {
+      flex: 1;
+      min-height: 300px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding: 17px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      scroll-behavior: smooth;
+    }
+
+    .message {
+      max-width: 88%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      line-height: 1.55;
+      font-size: 15px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .bot {
+      align-self: flex-start;
+      background: #18264a;
+      border: 1px solid #354c82;
+      border-bottom-left-radius: 4px;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #3549c8, #7137c9);
+      border-bottom-right-radius: 4px;
+    }
+
+    .typing {
+      color: #aeb9df;
+      font-size: 13px;
+      padding: 0 16px 10px;
+    }
+
+    .controls {
+      padding: 13px;
+      border-top: 1px solid #263253;
+      background: #0c1329;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    #userInput {
+      min-width: 0;
+      flex: 1;
+      padding: 14px;
+      color: white;
+      background: #151f3d;
+      border: 1px solid #40517e;
+      border-radius: 13px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: white;
+      background: #344bd1;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .send { background: linear-gradient(135deg, #3858ed, #8b38d5); }
+
+    .voice-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mic { background: #b52e78; }
+    .stop { background: #a8323e; }
+    .repeat { background: #315b9e; }
+    .speak { background: #276c59; }
+
+    .voice-state {
+      text-align: center;
+      color: #9eacd2;
+      font-size: 12px;
+      padding-top: 11px;
+      min-height: 27px;
+    }
+
+    footer {
+      text-align: center;
+      color: #7583aa;
+      font-size: 11px;
+      padding: 10px;
+    }
+
+    @media (max-width: 430px) {
+      body { padding: 7px; }
+      .app { min-height: calc(100vh - 14px); border-radius: 17px; }
+      .voice-buttons { grid-template-columns: repeat(2, 1fr); }
+      .chat { max-height: 50vh; }
+      button { padding: 12px 9px; }
+    }
+  </style>
 </head>
 
 <body>
-<header>
-  <div>
-    <div class="logo">✨ RAI AI</div>
-    <small>Your Personal AI Assistant</small>
-  </div>
-  <span class="online">● ONLINE</span>
-</header>
+  <main class="app">
+    <header>
+      <div class="avatar" aria-label="RAI AI avatar">👩🏻‍💻</div>
+      <h1>RAI AI</h1>
+      <p class="subtitle">Your Personal AI Assistant · Powered by DEEP AI</p>
+      <div class="status" id="connectionStatus">● Ready</div>
+    </header>
 
-<section class="hero" id="hero">
-  <div class="mouth" id="mouth"></div>
-  <div class="hero-text">
-    <h1>HELLO! I'M RAI</h1>
-    <p>Your Anime AI Companion 💙</p>
-    <p id="voiceState">Ready to talk with you</p>
-  </div>
-</section>
+    <section class="settings">
+      <select id="languageSelect" aria-label="Choose language">
+        <option value="bn-IN">বাংলা</option>
+        <option value="hi-IN" selected>हिन्दी</option>
+        <option value="en-US">English</option>
+      </select>
 
-<main>
-  <div class="topbar">
-    <span class="status" id="status">● Ready to chat</span>
-    <select id="language">
-      <option value="bn-IN">বাংলা</option>
-      <option value="hi-IN">हिन्दी</option>
-      <option value="en-US">English</option>
-    </select>
-  </div>
+      <select id="voiceSelect" class="voice-select" aria-label="Choose voice">
+        <option value="">Loading voices...</option>
+      </select>
+    </section>
 
-  <section class="chat" id="chat">
-    <div class="message bot">
-      নমস্কার! আমি RAI AI। চলো, আজ কথা বলি! 💙
-    </div>
-  </section>
+    <section class="chat" id="chat" aria-live="polite">
+      <div class="message bot">
+        নমস্কার! আমি RAI AI। 💙
+        তুমি আমার সঙ্গে বাংলায়, हिन्दी বা English-এ কথা বলতে পারো।
+        নিচের মাইক্রোফোনে চাপ দিয়ে কথা বলো!
+      </div>
+    </section>
 
-  <div class="controls">
-    <input id="question"
-      placeholder="RAI-কে কিছু জিজ্ঞাসা করো..."
-      autocomplete="off">
-    <button id="sendBtn">Send</button>
-  </div>
+    <div class="typing" id="typing" hidden>RAI ভাবছে...</div>
 
-  <div class="controls">
-    <button class="voice" id="micBtn">🎤 Speak</button>
-    <button class="secondary" id="repeatBtn">🔊 Repeat</button>
-    <button class="stop" id="stopBtn">⏹ Stop</button>
-  </div>
+    <section class="controls">
+      <div class="input-row">
+        <input id="userInput" type="text"
+          placeholder="এখানে লিখে মেসেজ পাঠাও..."
+          autocomplete="off">
+        <button class="send" id="sendBtn">Send</button>
+      </div>
 
-  <div class="features">
-    <div class="feature">⚡ AI Chat</div>
-    <div class="feature">🎤 Voice Conversation</div>
-    <div class="feature">💙 Anime Assistant</div>
-    <div class="feature">🎬 AI Video Studio</div>
-  </div>
-</main>
+      <div class="voice-buttons">
+        <button class="mic" id="micBtn">🎤 Speak</button>
+        <button class="speak" id="speakBtn">🔊 Speak</button>
+        <button class="repeat" id="repeatBtn">🔁 Repeat</button>
+        <button class="stop" id="stopBtn">⏹ Stop</button>
+      </div>
 
-<footer>💙 RAI AI © 2026 | Think • Chat • Create 💙</footer>
+      <div class="voice-state" id="voiceState">Ready to talk 💙</div>
+    </section>
 
-<script>
-"use strict";
+    <footer>RAI AI · DEEP AI Assistant</footer>
+  </main>
 
-const API_URL = "https://deep-ai-3p5m.vercel.app/api/chat";
+  <script>
+    // তোমার আগের DEEP AI Vercel API
+    const API_URL = "https://deep-ai-3p5m.vercel.app/api/chat";
 
-const chat = document.getElementById("chat");
-const statusText = document.getElementById("status");
-const hero = document.getElementById("hero");
-const voiceState = document.getElementById("voiceState");
-const questionInput = document.getElementById("question");
-const sendBtn = document.getElementById("sendBtn");
-const micBtn = document.getElementById("micBtn");
-const languageSelect = document.getElementById("language");
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const micBtn = document.getElementById("micBtn");
+    const speakBtn = document.getElementById("speakBtn");
+    const repeatBtn = document.getElementById("repeatBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const languageSelect = document.getElementById("languageSelect");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const voiceState = document.getElementById("voiceState");
+    const typing = document.getElementById("typing");
+    const connectionStatus = document.getElementById("connectionStatus");
 
-let lastAnswer = "";
-let recognition = null;
-let availableVoices = [];
-let isSpeaking = false;
+    let lastAnswer = "";
+    let voices = [];
+    let recognition = null;
+    let isListening = false;
+    let isSending = false;
 
-function addMessage(text, type) {
-  const div = document.createElement("div");
-  div.className = "message " + type;
-  div.textContent = text;
-  chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
-}
+    function addMessage(text, type) {
+      const message = document.createElement("div");
+      message.className = "message " + type;
+      message.textContent = text;
+      chat.appendChild(message);
+      chat.scrollTop = chat.scrollHeight;
+    }
 
-function setStatus(text) {
-  statusText.textContent = "● " + text;
-}
+    function getLanguageName() {
+      const lang = languageSelect.value;
+      if (lang === "bn-IN") return "Bengali";
+      if (lang === "hi-IN") return "Hindi";
+      return "English";
+    }
 
-function loadVoices() {
-  if ("speechSynthesis" in window) {
-    availableVoices = speechSynthesis.getVoices();
-  }
-}
+    // Load available voices from the phone/browser
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) {
+        voiceSelect.innerHTML = '<option value="">Voice not supported</option>';
+        return;
+      }
 
-if ("speechSynthesis" in window) {
-  loadVoices();
-  speechSynthesis.onvoiceschanged = loadVoices;
-}
+      voices = speechSynthesis.getVoices();
+      const selectedLanguage = languageSelect.value;
 
-function chooseVoice(language) {
-  loadVoices();
+      voiceSelect.innerHTML = "";
 
-  const langCode = language.slice(0, 2).toLowerCase();
+      const matching = voices.filter(v =>
+        v.lang.toLowerCase().startsWith(selectedLanguage.slice(0, 2).toLowerCase())
+      );
 
-  const matching = availableVoices.filter(v =>
-    v.lang.toLowerCase().startsWith(langCode)
-  );
+      const available = matching.length ? matching : voices;
 
-  if (!matching.length) return null;
+      if (!available.length) {
+        voiceSelect.innerHTML = '<option value="">Default phone voice</option>';
+        return;
+      }
 
-  // Prefer a female-sounding voice where the browser identifies one.
-  return matching.find(v =>
-    /female|woman|zira|samantha|google.*female/i.test(v.name)
-  ) || matching[0];
-}
+      available.forEach((voice) => {
+        const option = document.createElement("option");
+        option.value = voice.name;
+        option.textContent = voice.name + " (" + voice.lang + ")";
+        voiceSelect.appendChild(option);
+      });
 
-function stopSpeaking() {
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-  }
+      // Prefer a voice with female/woman in its name if available
+      const preferred = available.find(v =>
+        /female|woman/i.test(v.name)
+      ) || available.find(v =>
+        /google/i.test(v.name)
+      ) || available[0];
 
-  isSpeaking = false;
-  hero.classList.remove("speaking");
-  voiceState.textContent = "Ready to talk with you";
-}
+      voiceSelect.value = preferred.name;
+    }
 
-function speakText(text) {
-  if (!text || !("speechSynthesis" in window)) {
-    setStatus("Speech synthesis unavailable");
-    return;
-  }
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
 
-  stopSpeaking();
-
-  const language = languageSelect.value;
-  const speech = new SpeechSynthesisUtterance(text);
-
-  speech.lang = language;
-  speech.rate = 0.88;
-  speech.pitch = 1.18;
-  speech.volume = 1;
-
-  const selectedVoice = chooseVoice(language);
-  if (selectedVoice) speech.voice = selectedVoice;
-
-  speech.onstart = () => {
-    isSpeaking = true;
-    hero.classList.add("speaking");
-    voiceState.textContent = "RAI is speaking 💙";
-    setStatus("RAI is speaking...");
-  };
-
-  speech.onend = () => {
-    isSpeaking = false;
-    hero.classList.remove("speaking");
-    voiceState.textContent = "Ready to talk with you";
-    setStatus("Ready to chat");
-  };
-
-  speech.onerror = () => {
-    isSpeaking = false;
-    hero.classList.remove("speaking");
-    voiceState.textContent = "Voice unavailable";
-    setStatus("Voice error");
-  };
-
-  speechSynthesis.speak(speech);
-}
-
-async function sendMessage() {
-  const question = questionInput.value.trim();
-
-  if (!question || sendBtn.disabled) return;
-
-  const language = languageSelect.value;
-
-  stopSpeaking();
-  addMessage(question, "user");
-  questionInput.value = "";
-
-  sendBtn.disabled = true;
-  sendBtn.textContent = "Thinking...";
-  setStatus("RAI is thinking...");
-
-  const loading = document.createElement("div");
-  loading.className = "message bot";
-  loading.textContent = "RAI ভাবছে... 💙";
-  chat.appendChild(loading);
-  chat.scrollTop = chat.scrollHeight;
-
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({
-        message: question,
-        language: language
-      })
+    languageSelect.addEventListener("change", () => {
+      loadVoices();
+      if (recognition) recognition.lang = languageSelect.value;
     });
 
-    const data = await response.json();
+    // Speak RAI's answer
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        voiceState.textContent = "এই ব্রাউজারে voice output নেই";
+        return;
+      }
 
-    if (!response.ok) {
-      throw new Error(data.error || "Server error: " + response.status);
+      if (!text || !text.trim()) return;
+
+      speechSynthesis.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = languageSelect.value;
+      utterance.rate = 0.92;
+      utterance.pitch = 1.12;
+      utterance.volume = 1;
+
+      const chosenVoice = voices.find(v => v.name === voiceSelect.value);
+      if (chosenVoice) utterance.voice = chosenVoice;
+
+      utterance.onstart = () => {
+        voiceState.textContent = "🔊 RAI is speaking...";
+      };
+
+      utterance.onend = () => {
+        voiceState.textContent = "Ready to talk 💙";
+      };
+
+      utterance.onerror = () => {
+        voiceState.textContent = "Voice playback failed. Try again.";
+      };
+
+      speechSynthesis.speak(utterance);
     }
 
-    const answer = data.answer || data.response || data.message;
+    // Send message to AI server
+    async function sendMessage(text) {
+      const question = (text || "").trim();
 
-    if (!answer || typeof answer !== "string") {
-      throw new Error("AI থেকে উত্তর পাওয়া যায়নি।");
+      if (!question || isSending) return;
+
+      addMessage(question, "user");
+      input.value = "";
+      isSending = true;
+      sendBtn.disabled = true;
+      typing.hidden = false;
+      connectionStatus.textContent = "● Connecting...";
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: question,
+            language: languageSelect.value
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error("Server error: " + response.status);
+        }
+
+        const data = await response.json();
+
+        const answer =
+          data.answer ||
+          data.response ||
+          data.message ||
+          data.output;
+
+        if (!answer) {
+          throw new Error("API থেকে উত্তর পাওয়া যায়নি");
+        }
+
+        lastAnswer = String(answer);
+        addMessage(lastAnswer, "bot");
+        connectionStatus.textContent = "● Connected";
+
+        // Automatically speak every AI answer
+        speakText(lastAnswer);
+
+      } catch (error) {
+        console.error(error);
+        const errorText =
+          "দুঃখিত! সার্ভারের সঙ্গে যোগাযোগ করা যাচ্ছে না। API URL এবং Vercel deployment পরীক্ষা করো।";
+        addMessage(errorText, "bot");
+        connectionStatus.textContent = "● Connection error";
+        voiceState.textContent = "Connection problem";
+      } finally {
+        typing.hidden = true;
+        isSending = false;
+        sendBtn.disabled = false;
+        input.focus();
+      }
     }
 
-    lastAnswer = answer;
-    loading.textContent = answer;
-    setStatus("RAI Connected");
+    sendBtn.addEventListener("click", () => {
+      sendMessage(input.value);
+    });
 
-    // Speak the answer automatically.
-    speakText(answer);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        sendMessage(input.value);
+      }
+    });
 
-  } catch (error) {
-    console.error("RAI API Error:", error);
-    loading.textContent =
-      "দুঃখিত! RAI Server-এর সঙ্গে সংযোগ হচ্ছে না।\n\n" +
-      error.message;
-    setStatus("Connection Error");
-  } finally {
-    sendBtn.disabled = false;
-    sendBtn.textContent = "Send";
-    chat.scrollTop = chat.scrollHeight;
-  }
-}
+    // Voice input: speech recognition
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
 
-function startVoice() {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = languageSelect.value;
 
-  if (!SpeechRecognition) {
-    alert("Voice Recognition-এর জন্য Android Chrome ব্যবহার করো।");
-    return;
-  }
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.textContent = "🎙 Listening...";
+        voiceState.textContent = "RAI শুনছে... বলো 💙";
+      };
 
-  if (recognition) {
-    try { recognition.stop(); } catch(e) {}
-  }
+      recognition.onresult = (event) => {
+        const spokenText = event.results[0][0].transcript;
+        input.value = spokenText;
+        sendMessage(spokenText);
+      };
 
-  stopSpeaking();
+      recognition.onerror = (event) => {
+        voiceState.textContent = "Microphone error: " + event.error;
+      };
 
-  recognition = new SpeechRecognition();
-  recognition.lang = languageSelect.value;
-  recognition.continuous = false;
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.textContent = "🎤 Speak";
+        if (!speechSynthesis.speaking) {
+          voiceState.textContent = "Ready to talk 💙";
+        }
+      };
 
-  recognition.onstart = () => {
-    setStatus("Listening...");
-    voiceState.textContent = "RAI is listening 🎤";
-    micBtn.textContent = "🎤 Listening...";
-  };
+      micBtn.addEventListener("click", () => {
+        if (isListening) {
+          recognition.stop();
+          return;
+        }
 
-  recognition.onresult = event => {
-    const transcript = event.results[0][0].transcript;
-    questionInput.value = transcript;
-    sendMessage();
-  };
+        speechSynthesis.cancel();
+        recognition.lang = languageSelect.value;
 
-  recognition.onerror = event => {
-    setStatus("Voice error");
-    voiceState.textContent = "Try speaking again";
-    console.error("Speech recognition:", event.error);
-
-    if (event.error === "not-allowed") {
-      alert("Microphone permission দাও।");
-    } else if (event.error !== "no-speech") {
-      alert("Voice Error: " + event.error);
+        try {
+          recognition.start();
+        } catch (error) {
+          voiceState.textContent = "আবার মাইক্রোফোনে চাপ দাও";
+        }
+      });
+    } else {
+      micBtn.addEventListener("click", () => {
+        voiceState.textContent =
+          "এই ব্রাউজারে voice input নেই। Chrome-এ চেষ্টা করো।";
+      });
     }
-  };
 
-  recognition.onend = () => {
-    micBtn.textContent = "🎤 Speak";
-    if (statusText.textContent.includes("Listening")) {
-      setStatus("Ready to chat");
-    }
-  };
+    // Speak button: read the latest RAI answer again
+    speakBtn.addEventListener("click", () => {
+      if (lastAnswer) {
+        speakText(lastAnswer);
+      } else {
+        voiceState.textContent = "আগে RAI-কে একটি প্রশ্ন করো";
+      }
+    });
 
-  try {
-    recognition.start();
-  } catch(error) {
-    console.error(error);
-    setStatus("Microphone unavailable");
-  }
-}
+    repeatBtn.addEventListener("click", () => {
+      if (lastAnswer) {
+        speakText(lastAnswer);
+      } else {
+        voiceState.textContent = "Repeat করার মতো উত্তর নেই";
+      }
+    });
 
-sendBtn.addEventListener("click", sendMessage);
-micBtn.addEventListener("click", startVoice);
-
-document.getElementById("repeatBtn").addEventListener("click", () => {
-  if (!lastAnswer) {
-    alert("আগে RAI-কে একটি প্রশ্ন করো।");
-    return;
-  }
-  speakText(lastAnswer);
-});
-
-document.getElementById("stopBtn").addEventListener("click", () => {
-  stopSpeaking();
-  if (recognition) {
-    try { recognition.stop(); } catch(e) {}
-  }
-  setStatus("Stopped");
-});
-
-questionInput.addEventListener("keydown", event => {
-  if (event.key === "Enter") sendMessage();
-});
-
-languageSelect.addEventListener("change", () => {
-  stopSpeaking();
-  setStatus("Language changed");
-});
-</script>
+    stopBtn.addEventListener("click", () => {
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+      if (recognition && isListening) recognition.stop();
+      voiceState.textContent = "Voice stopped";
+    });
+  </script>
 </body>
 </html>
-```
